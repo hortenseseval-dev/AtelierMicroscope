@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon atelier microscope</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: atelier de chercheur, calme, sans chrono ni pression
+   IDEA: une paillasse de SVT avec la planche du microscope punaisée
+   PICTURE: le microscope légendé, puis le champ du microscope (rond) dans chaque jeu
+   COLOUR and TYPE: blanc paillasse, encre bleu de Prusse, accent carmin ; Atkinson Hyperlegible (lisibilité)
+   LAYOUT: une colonne, gros boutons, une vue par jeu, retour à l'atelier toujours visible */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0f1620);--card:light-dark(#ffffff,#18222f);--ink:light-dark(#10233f,#e6edf5);--soft:light-dark(#4a5b72,#a9b8ca);--line:light-dark(#d6dee8,#2c3a4c);--blue:light-dark(#0b4f8a,#7cb6ee);--red:light-dark(#c1121f,#ff6b74);--ok:light-dark(#1d7a3a,#6fd08f);--okbg:light-dark(#e6f4ea,#173222);--badbg:light-dark(#fdeaea,#3a1b1e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:center;gap:14px;padding:14px max(4vw,14px);background:var(--blue);color:#fff;position:sticky;top:0;z-index:5}
+header h1{font-size:clamp(22px,4vw,30px);margin:0;line-height:1.1}
+main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+h2{font-size:clamp(24px,4vw,32px);line-height:1.1;margin:6px 0 10px}
+p{margin:.4em 0}
+button{font:inherit;font-size:17px;min-height:46px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{background:light-dark(#eaf2fb,#203247)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.main{background:var(--blue);color:#fff}
+button[disabled]{opacity:.45;cursor:default}
+#homeBtn{background:#fff;color:#0b4f8a;border-color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.plate{background:#fff;border-radius:16px;padding:8px;border:1px solid var(--line)}
+.plate svg{display:block;width:100%;height:auto}
+.part,.lab{cursor:pointer}
+.part.hl>*{filter:drop-shadow(0 0 4px #c1121f)}
+.lab.hl rect{fill:#fde2e4;stroke:#c1121f;stroke-width:2.5}
+.homegrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+#info{min-height:150px}
+#info h3{margin:0 0 6px;color:var(--red);font-size:24px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:18px}
+.games button{text-align:left;padding:14px;min-height:96px;display:flex;flex-direction:column;gap:4px}
+.games b{font-size:19px;color:var(--blue)}
+.games span{font-size:15px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{min-height:3em;padding:10px 14px;border-radius:12px;margin:10px 0;background:var(--card);border:1px solid var(--line)}
+.msg.ok{background:var(--okbg);border-color:var(--ok)}
+.msg.bad{background:var(--badbg);border-color:var(--red)}
+details{background:var(--card);border:1px dashed var(--blue);border-radius:12px;padding:8px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:32px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.actions{display:grid;gap:8px}
+.actions button{text-align:left}
+.field{position:relative;width:min(100%,380px);aspect-ratio:1;margin:0 auto;border-radius:50%;background:#000;padding:10px}
+.field canvas{width:100%;height:100%;border-radius:50%;display:block}
+.ctrl{display:grid;gap:12px}
+.ctrl h4{margin:0 0 4px;font-size:16px;color:var(--soft)}
+.gauge{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.gauge i{display:block;height:100%;background:var(--blue)}
+.obj button.on{background:var(--red);border-color:var(--red);color:#fff}
+input[type=range]{width:100%;height:40px;accent-color:#0b4f8a}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px}
+.pad button{padding:0;min-width:52px}
+.big{font-size:22px;font-weight:700}
+.views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.views figure{margin:0;text-align:center}
+.views figcaption{font-size:15px;color:var(--soft)}
+.views svg{width:100%;height:auto;max-width:300px}
+.answers{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.bub{cursor:pointer}
+input[type=number]{font:inherit;font-size:22px;width:130px;min-height:48px;border-radius:10px;border:2px solid var(--blue);padding:4px 10px;background:var(--card);color:var(--ink)}
+select{font:inherit;font-size:17px;min-height:46px;border-radius:10px;border:2px solid var(--blue);padding:4px 8px;background:var(--card);color:var(--ink);max-width:100%}
+.status li{margin:4px 0;list-style:none}
+.status{padding:0}
+.drawing{background:#fff;border-radius:12px;padding:8px;color:#111}
+.okmark{color:var(--ok);font-weight:700}.badmark{color:var(--red);font-weight:700}
+[hidden]{display:none!important}
+@media(max-width:760px){.homegrid,.two,.views{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><button id="homeBtn" hidden>← Atelier</button><h1>Mon atelier microscope</h1></header>
+<main>
+
+<section id="v-home">
+  <div class="homegrid">
+    <div class="plate" id="homeScope"><svg viewBox="0 0 660 580" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma du microscope"><g transform="translate(160,10) scale(1.18)">
+<g id="p-pied" class="part"><path d="M60,440 L240,440 Q256,440 256,452 L256,462 Q256,472 246,472 L54,472 Q44,472 44,462 L44,452 Q44,440 60,440 Z" fill="#cfd5dd" stroke="#2d3748" stroke-width="2"/></g>
+<g id="p-potence" class="part"><path d="M180,440 L212,440 L212,190 Q212,150 190,118 L168,118 L168,140 Q182,160 182,190 Z" fill="#b8c1cc" stroke="#2d3748" stroke-width="2"/>
+<rect x="134" y="118" width="36" height="22" fill="#b8c1cc" stroke="#2d3748" stroke-width="2"/></g>
+<g id="p-miroir" class="part"><line x1="182" y1="384" x2="142" y2="384" stroke="#2d3748" stroke-width="4"/>
+<ellipse cx="117" cy="384" rx="27" ry="9" transform="rotate(-14 117 384)" fill="#e6f0fa" stroke="#2d3748" stroke-width="2"/></g>
+<g id="p-tube" class="part"><rect x="100" y="70" width="34" height="130" fill="#e2e8f0" stroke="#2d3748" stroke-width="2"/></g>
+<g id="p-oculaire" class="part"><rect x="104" y="40" width="26" height="32" fill="#cbd5e1" stroke="#2d3748" stroke-width="2"/>
+<rect x="100" y="32" width="34" height="10" rx="3" fill="#94a3b8" stroke="#2d3748" stroke-width="2"/></g>
+<g id="p-revolver" class="part"><path d="M92,200 L142,200 L151,215 L83,215 Z" fill="#94a3b8" stroke="#2d3748" stroke-width="2"/></g>
+<g id="p-objectifs" class="part">
+<rect x="110" y="215" width="14" height="40" fill="#cbd5e1" stroke="#2d3748" stroke-width="2"/>
+<rect x="112" y="254" width="10" height="8" fill="#cbd5e1" stroke="#2d3748" stroke-width="2"/>
+<rect x="86" y="214" width="12" height="28" transform="rotate(24 92 214)" fill="#cbd5e1" stroke="#2d3748" stroke-width="2"/>
+<rect x="136" y="214" width="12" height="28" transform="rotate(-24 142 214)" fill="#cbd5e1" stroke="#2d3748" stroke-width="2"/></g>
+<g id="p-lentille" class="part"><ellipse cx="117" cy="263" rx="6" ry="2.5" fill="#7dd3fc" stroke="#2d3748" stroke-width="1.5"/></g>
+<g id="p-platine" class="part"><rect x="48" y="290" width="152" height="12" fill="#64748b" stroke="#2d3748" stroke-width="2"/>
+<rect x="111" y="290" width="12" height="4" fill="#1e293b"/></g>
+<g id="p-valets" class="part"><rect x="62" y="283" width="34" height="5" rx="2" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/><circle cx="63" cy="286" r="3" fill="#2d3748"/>
+<rect x="138" y="283" width="34" height="5" rx="2" fill="#e2e8f0" stroke="#2d3748" stroke-width="1.5"/><circle cx="171" cy="286" r="3" fill="#2d3748"/></g>
+<g id="p-diaphragme" class="part"><rect x="99" y="302" width="36" height="7" fill="#94a3b8" stroke="#2d3748" stroke-width="1.5"/><line x1="135" y1="306" x2="150" y2="310" stroke="#2d3748" stroke-width="2"/></g>
+<g id="p-vis-macrometrique" class="part"><circle cx="224" cy="250" r="16" fill="#cbd5e1" stroke="#2d3748" stroke-width="2"/><circle cx="224" cy="250" r="5" fill="#64748b"/>
+<path d="M224,234 L224,240 M224,260 L224,266 M208,250 L214,250 M234,250 L240,250" stroke="#2d3748" stroke-width="1.5"/></g>
+<g id="p-vis-micrometrique" class="part"><circle cx="221" cy="300" r="9" fill="#cbd5e1" stroke="#2d3748" stroke-width="2"/><circle cx="221" cy="300" r="3" fill="#64748b"/></g>
+</g><line x1="298.06" y1="69.0" x2="186" y2="27.0" stroke="#111" stroke-width="1.3"/><circle cx="298.06" cy="69.0" r="2.8" fill="#111"/><g class="lab" data-part="p-oculaire" data-name="oculaire"><rect x="26" y="8" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="106.0" y="33.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">oculaire</text></g><line x1="298.06" y1="187.0" x2="186" y2="89.0" stroke="#111" stroke-width="1.3"/><circle cx="298.06" cy="187.0" r="2.8" fill="#111"/><g class="lab" data-part="p-tube" data-name="tube"><rect x="26" y="70" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="106.0" y="95.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">tube</text></g><line x1="278.0" y1="254.26" x2="186" y2="151.0" stroke="#111" stroke-width="1.3"/><circle cx="278.0" cy="254.26" r="2.8" fill="#111"/><g class="lab" data-part="p-revolver" data-name="revolver"><rect x="26" y="132" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="106.0" y="157.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">revolver</text></g><line x1="266.2" y1="286.12" x2="186" y2="213.0" stroke="#111" stroke-width="1.3"/><circle cx="266.2" cy="286.12" r="2.8" fill="#111"/><g class="lab" data-part="p-objectifs" data-name="objectifs"><rect x="26" y="194" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="106.0" y="219.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">objectifs</text></g><line x1="293.34000000000003" y1="320.34" x2="186" y2="275.0" stroke="#111" stroke-width="1.3"/><circle cx="293.34000000000003" cy="320.34" r="2.8" fill="#111"/><g class="lab" data-part="p-lentille" data-name="lentille"><rect x="26" y="256" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="106.0" y="281.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">lentille</text></g><line x1="248.5" y1="347.47999999999996" x2="186" y2="337.0" stroke="#111" stroke-width="1.3"/><circle cx="248.5" cy="347.47999999999996" r="2.8" fill="#111"/><g class="lab" data-part="p-valets" data-name="valets"><rect x="26" y="318" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="106.0" y="343.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">valets</text></g><line x1="226.07999999999998" y1="361.64" x2="186" y2="399.0" stroke="#111" stroke-width="1.3"/><circle cx="226.07999999999998" cy="361.64" r="2.8" fill="#111"/><g class="lab" data-part="p-platine" data-name="platine"><rect x="26" y="380" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="106.0" y="405.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">platine</text></g><line x1="282.72" y1="371.08" x2="186" y2="461.0" stroke="#111" stroke-width="1.3"/><circle cx="282.72" cy="371.08" r="2.8" fill="#111"/><g class="lab" data-part="p-diaphragme" data-name="diaphragme"><rect x="26" y="442" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="106.0" y="467.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">diaphragme</text></g><line x1="278.0" y1="463.12" x2="186" y2="523.0" stroke="#111" stroke-width="1.3"/><circle cx="278.0" cy="463.12" r="2.8" fill="#111"/><g class="lab" data-part="p-miroir" data-name="miroir"><rect x="26" y="504" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="106.0" y="529.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">miroir</text></g><line x1="393.64" y1="234.2" x2="474" y2="189.0" stroke="#111" stroke-width="1.3"/><circle cx="393.64" cy="234.2" r="2.8" fill="#111"/><g class="lab" data-part="p-potence" data-name="potence"><rect x="474" y="170" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="554.0" y="195.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">potence</text></g><line x1="438.47999999999996" y1="305.0" x2="474" y2="281.0" stroke="#111" stroke-width="1.3"/><circle cx="438.47999999999996" cy="305.0" r="2.8" fill="#111"/><g class="lab" data-part="p-vis-macrometrique" data-name="vis macrométrique"><rect x="474" y="262" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="554.0" y="287.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">vis macrométrique</text></g><line x1="430.21999999999997" y1="364.0" x2="474" y2="371.0" stroke="#111" stroke-width="1.3"/><circle cx="430.21999999999997" cy="364.0" r="2.8" fill="#111"/><g class="lab" data-part="p-vis-micrometrique" data-name="vis micrométrique"><rect x="474" y="352" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="554.0" y="377.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">vis micrométrique</text></g><line x1="443.2" y1="550.4399999999999" x2="474" y2="539.0" stroke="#111" stroke-width="1.3"/><circle cx="443.2" cy="550.4399999999999" r="2.8" fill="#111"/><g class="lab" data-part="p-pied" data-name="pied"><rect x="474" y="520" width="160" height="38" rx="4" fill="#fff" stroke="#111" stroke-width="1.4"/><text x="554.0" y="545.0" font-size="17" text-anchor="middle" font-family="Liberation Sans, Arial, sans-serif">pied</text></g></svg></div>
+    <div>
+      <div class="card" id="info"><h3>Les mots du microscope</h3><p>Clique sur une partie du microscope ou sur un mot : je te dis à quoi elle sert.</p></div>
+      <p style="font-size:15px;color:var(--soft);margin-top:10px">Pas de chrono : prends ton temps. Le bouton « Coup de pouce » est là si tu en as besoin.</p>
+    </div>
+  </div>
+  <h2 style="margin-top:22px">Choisis un jeu</h2>
+  <div class="games">
+    <button data-go="preparer"><b>1. Préparer la lame</b><span>Avec de l'eau ou à sec : dans le bon ordre.</span></button>
+    <button data-go="trier"><b>2. Trier les lames</b><span>Trouve les lames mal préparées.</span></button>
+    <button data-go="regler"><b>3. Régler et observer</b><span>Miroir, revolver, vis : rends l'image nette.</span></button>
+    <button data-go="calculer"><b>4. Calculer le grossissement</b><span>Oculaire × objectif.</span></button>
+    <button data-go="ranger"><b>5. Ranger le microscope</b><span>Les bons gestes à la fin.</span></button>
+    <button data-go="dessiner"><b>6. Dessin d'observation</b><span>Titre, grossissement, légendes.</span></button>
+  </div>
+</section>
+
+<section id="v-preparer" hidden>
+  <h2>1. Préparer la lame</h2>
+  <div class="row"><span>Que veux-tu observer ?</span><button class="main" id="prepCheveu">Un cheveu</button><button id="prepSel">Des grains de sel</button></div>
+  <div class="two" style="margin-top:12px">
+    <div class="plate"><svg id="prepSvg" viewBox="0 0 400 240"></svg></div>
+    <div><p class="big" id="prepTitle"></p><p>Clique sur les gestes dans le bon ordre.</p><div class="actions" id="prepActions"></div></div>
+  </div>
+  <p class="msg" id="prepMsg" aria-live="polite"></p>
+  <div class="row"><button id="prepReset">Recommencer</button></div>
+  <details><summary>Coup de pouce</summary><p id="prepHint"></p></details>
+</section>
+
+<section id="v-trier" hidden>
+  <h2>2. Trier les lames</h2>
+  <p>Regarde la lame et ce qu'on voit au microscope. Est-elle bien préparée ? Sinon, quel est le problème ?</p>
+  <p class="big" id="triCount"></p>
+  <div class="views"><figure><svg id="triTop" viewBox="0 0 300 160"></svg><figcaption>La lame</figcaption></figure><figure><svg id="triView" viewBox="0 0 260 260"></svg><figcaption>Au microscope (épiderme d'oignon)</figcaption></figure></div>
+  <div class="answers" id="triAnswers"></div>
+  <p class="msg" id="triMsg" aria-live="polite"></p>
+  <div class="row"><button class="main" id="triNext" hidden>Lame suivante</button><button id="triRestart" hidden>Recommencer</button></div>
+  <details><summary>Coup de pouce</summary><p>Bulles d'air : des ronds au contour noir épais et au centre clair. Trop d'eau : l'eau déborde autour de la lamelle et l'image bouge. Pas de lamelle : la goutte est bombée, l'image est nette d'un côté et floue de l'autre. Épiderme replié : une bande plus sombre où deux couches de cellules se superposent. Trace de doigt : des lignes courbes grises par-dessus les cellules.</p></details>
+</section>
+
+<section id="v-regler" hidden>
+  <h2>3. Régler et observer</h2>
+  <div class="card"><p class="big" id="misTitle"></p><p id="misText"></p></div>
+  <div class="two" style="margin-top:12px">
+    <div><div class="field"><canvas id="cv" width="360" height="360" aria-label="Ce qu'on voit dans l'oculaire"></canvas></div>
+      <p style="text-align:center" class="big" id="magTxt"></p></div>
+    <div class="ctrl">
+      <div><h4>Miroir (lumière)</h4><input type="range" id="mirror" min="0" max="100" value="10" aria-label="Orienter le miroir"></div>
+      <div><h4>Revolver : choisir l'objectif</h4><div class="row obj" id="objBtns"><button data-o="4">×4</button><button data-o="10">×10</button><button data-o="40">×40</button></div></div>
+      <div><h4>Vis macrométrique (grosse vis)</h4><div class="row"><button data-v="5">▲ monter la platine</button><button data-v="-5">▼ descendre</button></div></div>
+      <div><h4>Vis micrométrique (petite vis)</h4><div class="row"><button data-v="1">▲ monter un peu</button><button data-v="-1">▼ descendre un peu</button></div></div>
+      <div><h4>Hauteur de la platine</h4><div class="gauge"><i id="gauge"></i></div></div>
+      <div><h4>Déplacer la lame</h4><div class="pad"><span></span><button data-m="0,1" aria-label="Haut">▲</button><span></span><button data-m="1,0" aria-label="Gauche">◀</button><span></span><button data-m="-1,0" aria-label="Droite">▶</button><span></span><button data-m="0,-1" aria-label="Bas">▼</button><span></span></div></div>
+    </div>
+  </div>
+  <p class="msg" id="regMsg" aria-live="polite"></p>
+  <div class="row"><button class="main" id="misNext" hidden>Mission suivante</button><button id="newSlide" hidden>Nouvelle lame</button><button id="misRestart">Recommencer les missions</button></div>
+  <details><summary>Coup de pouce</summary><ol id="misHint"></ol></details>
+</section>
+
+<section id="v-calculer" hidden>
+  <h2>4. Calculer le grossissement</h2>
+  <div class="card"><p>Grossissement = <b>oculaire × objectif</b>. Par exemple : oculaire ×10 et objectif ×4 donnent ×40.</p></div>
+  <p class="big" id="calCount" style="margin-top:12px"></p>
+  <p class="big" id="calQ"></p>
+  <div class="row" id="calInput"></div>
+  <p class="msg" id="calMsg" aria-live="polite"></p>
+  <div class="row"><button class="main" id="calNext" hidden>Question suivante</button></div>
+  <details><summary>Coup de pouce</summary><p>Multiplie le nombre de l'oculaire par le nombre de l'objectif. Pour trouver l'objectif, cherche le nombre qui, multiplié par 10, donne le grossissement voulu.</p></details>
+</section>
+
+<section id="v-ranger" hidden>
+  <h2>5. Ranger le microscope</h2>
+  <p>La séance est finie. Le microscope est encore réglé à ×400, la platine en haut, la lame dessus. Range-le correctement.</p>
+  <div class="two"><div class="card"><ul class="status" id="rgStatus"></ul></div><div class="actions" id="rgActions"></div></div>
+  <p class="msg" id="rgMsg" aria-live="polite"></p>
+  <div class="row"><button id="rgReset">Recommencer</button></div>
+  <details><summary>Coup de pouce</summary><p>Comme pour changer d'objectif : on descend d'abord la platine. Ensuite on retire la lame et on remet le plus petit objectif. La housse, c'est à la toute fin.</p></details>
+</section>
+
+<section id="v-dessiner" hidden>
+  <h2>6. Dessin d'observation</h2>
+  <p>Voici le dessin d'un élève. Complète-le pour qu'il soit un vrai dessin d'observation.</p>
+  <div class="two">
+    <div class="drawing">
+      <div style="text-align:center;margin-bottom:6px"><label for="dTitle">Titre : </label><select id="dTitle"><option value="">Choisis…</option><option>Mon dessin</option><option>Cellules d'épiderme d'oignon</option><option>Un oignon</option></select></div>
+      <svg viewBox="0 0 420 270" id="dSvg"></svg>
+      <div class="row" style="justify-content:space-between"><span><label for="dL1">① </label><select id="dL1"><option value="">Choisis…</option><option>cellule</option><option>bulle d'air</option><option>noyau</option></select></span>
+      <span><label for="dL2">② </label><select id="dL2"><option value="">Choisis…</option><option>noyau</option><option>cellule</option><option>bulle d'air</option></select></span></div>
+      <div style="text-align:right;margin-top:6px"><label for="dMag">Grossissement : </label><select id="dMag"><option value="">Choisis…</option><option>× 40</option><option>× 4</option><option>× 400</option></select></div>
+    </div>
+    <div class="card">
+      <p><b>Un dessin d'observation se fait :</b></p>
+      <div class="row"><label><input type="radio" name="dTool" value="feutre"> au feutre de couleur</label><label><input type="radio" name="dTool" value="crayon"> au crayon à papier</label></div>
+      <p style="margin-top:10px"><b>Je dessine :</b></p>
+      <div class="row"><label><input type="radio" name="dWhat" value="imagine"> ce que j'imagine</label><label><input type="radio" name="dWhat" value="vois"> ce que je vois</label></div>
+      <p style="margin-top:10px"><b>Les traits de légende se font :</b></p>
+      <div class="row"><label><input type="radio" name="dRule" value="regle"> à la règle</label><label><input type="radio" name="dRule" value="main"> à main levée</label></div>
+      <div class="row" style="margin-top:12px"><button class="main" id="dCheck">Vérifier</button></div>
+    </div>
+  </div>
+  <p class="msg" id="dMsg" aria-live="polite"></p>
+  <details><summary>Coup de pouce</summary><p>Le titre dit ce qu'on a observé. Le grossissement se calcule : oculaire × objectif. Ici on voit peu de cellules, mais très grandes : c'est le plus fort grossissement. Le trait ① touche le petit rond dans la cellule.</p></details>
+</section>
+
+</main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const say = (el, txt, kind) => { el.textContent = txt; el.className = "msg" + (kind ? " " + kind : ""); };
+
+/* ---------- navigation ---------- */
+const VIEWS = ["preparer","trier","regler","calculer","ranger","dessiner"];
+function show() {
+  const h = location.hash.slice(1);
+  const v = VIEWS.includes(h) ? h : "home";
+  $$("main>section").forEach(s => s.hidden = s.id !== "v-" + v);
+  $("#homeBtn").hidden = v === "home";
+  window.scrollTo(0, 0);
+  if (v === "regler") drawField();
+}
+window.addEventListener("hashchange", show);
+$("#homeBtn").addEventListener("click", () => { location.hash = "home"; });
+$$("[data-go]").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.go; }));
+
+/* ---------- accueil : les mots ---------- */
+const ROLE = {
+  "oculaire": "On y regarde avec un œil. Il contient une lentille, souvent ×10.",
+  "tube": "Il relie l'oculaire aux objectifs. La lumière le traverse.",
+  "revolver": "On le tourne pour changer d'objectif. Avant, on descend la platine !",
+  "objectifs": "Ils grossissent l'objet : ×4, ×10, ×40. Chacun contient une lentille.",
+  "lentille": "Le verre bombé qui grossit. Il y en a une dans l'oculaire et une dans chaque objectif.",
+  "potence": "Le bras du microscope. On porte le microscope par la potence, avec l'autre main sous le pied.",
+  "platine": "Le plateau où l'on pose la lame. Les vis la font monter ou descendre.",
+  "valets": "Les deux pinces qui tiennent la lame sur la platine.",
+  "vis macrométrique": "La grosse vis : elle monte ou descend beaucoup la platine. Pour une mise au point rapide.",
+  "vis micrométrique": "La petite vis : elle monte ou descend un tout petit peu. Pour une mise au point fine, surtout à ×400.",
+  "diaphragme": "Il règle la quantité de lumière qui passe à travers la lame.",
+  "miroir": "Il renvoie la lumière vers l'objet. Jamais tourné vers le soleil : danger pour les yeux !",
+  "pied": "Le socle lourd qui tient le microscope bien stable."
+};
+const labs = $$("#homeScope .lab");
+function pick(partId, name) {
+  $$("#homeScope .hl").forEach(e => e.classList.remove("hl"));
+  const p = document.getElementById(partId); if (p) p.classList.add("hl");
+  labs.filter(l => l.dataset.part === partId).forEach(l => l.classList.add("hl"));
+  const info = $("#info"); info.innerHTML = "";
+  const h = document.createElement("h3"); h.textContent = name;
+  const t = document.createElement("p"); t.textContent = ROLE[name];
+  info.append(h, t);
+}
+labs.forEach(l => l.addEventListener("click", () => pick(l.dataset.part, l.dataset.name)));
+$$("#homeScope .part").forEach(p => p.addEventListener("click", () => {
+  const l = labs.find(x => x.dataset.part === p.id); if (l) pick(p.id, l.dataset.name);
+}));
+
+/* ---------- 1. préparer la lame ---------- */
+const PA = {
+  lame: "Poser une lame propre sur la table",
+  goutte: "Déposer une goutte d'eau au centre de la lame",
+  objet: "Placer le cheveu dans la goutte",
+  sel: "Déposer quelques grains de sel au centre",
+  lamelle: "Poser la lamelle inclinée à 45°, puis la laisser descendre doucement",
+  plat: "Lâcher la lamelle à plat, d'un coup",
+  doigt: "Appuyer avec le doigt au milieu de la lamelle",
+  platine: "Placer la lame sur la platine, sous les valets"
+};
+const PREP = {
+  cheveu: { title: "Préparation avec eau : le cheveu", seq: ["lame","goutte","objet","lamelle","platine"], acts: ["lame","goutte","objet","lamelle","plat","doigt","platine"],
+    hint: "L'ordre : la lame, la goutte d'eau, le cheveu dans la goutte, la lamelle inclinée à 45° qu'on laisse descendre (elle chasse l'air), puis la lame sur la platine." },
+  sel: { title: "Préparation à sec : le sel", seq: ["lame","sel","platine"], acts: ["lame","sel","goutte","lamelle","doigt","platine"],
+    hint: "Le sel s'observe à sec : la lame, quelques grains, puis la lame sur la platine. Surtout pas d'eau : le sel se dissoudrait." }
+};
+let pS = "cheveu", pDone = [], pL = {}, pOver = false;
+function prepStart(s) {
+  pS = s; pDone = []; pL = {}; pOver = false;
+  $("#prepCheveu").classList.toggle("main", s === "cheveu");
+  $("#prepSel").classList.toggle("main", s === "sel");
+  $("#prepTitle").textContent = PREP[s].title;
+  $("#prepHint").textContent = PREP[s].hint;
+  const box = $("#prepActions"); box.innerHTML = "";
+  shuffle(PREP[s].acts).forEach(a => { const b = document.createElement("button"); b.textContent = PA[a]; b.addEventListener("click", () => prepDo(a)); box.append(b); });
+  say($("#prepMsg"), "À toi : clique sur le premier geste.");
+  prepDraw();
+}
+function prepFail(t) { pOver = true; say($("#prepMsg"), t + " Clique sur « Recommencer ».", "bad"); prepDraw(); }
+function prepDo(a) {
+  if (pOver) return;
+  const seq = PREP[pS].seq, next = seq[pDone.length], m = $("#prepMsg");
+  if (a === "doigt") { if (pL.lamelle || pL.lame) { pL.doigt = true; return prepFail("Une trace de doigt sur la lame ! On tient toujours lames et lamelles par les bords."); } return say(m, "Il n'y a encore rien à toucher.", "bad"); }
+  if (a === "plat") { if (pS === "cheveu" && next === "lamelle") { pL.lamelle = true; pL.bulles = true; return prepFail("Des bulles d'air sont restées prisonnières sous la lamelle : au microscope, on verra des ronds noirs."); } return say(m, "Pas maintenant.", "bad"); }
+  if (pS === "sel" && a === "goutte") { if (pL.sel) { pL.goutte = true; pL.dissous = true; return prepFail("Les cristaux ont disparu : le sel s'est dissous dans l'eau, comme à l'investigation 6. Le sel s'observe à sec."); } return say(m, "Pour le sel, on n'utilise pas d'eau : c'est une préparation à sec.", "bad"); }
+  if (pS === "sel" && a === "lamelle") { if (pL.sel && !pL.lamelle) { pL.lamelle = true; prepDraw(); return say(m, "Possible : à sec, une lamelle protège les grains. Ce n'est pas obligatoire. Continue.", "ok"); } return say(m, "Pas maintenant.", "bad"); }
+  if (a !== next) return say(m, "Pas encore : ce n'est pas le bon moment pour ce geste. Que faut-il faire avant ?", "bad");
+  pDone.push(a); pL[a] = true; prepDraw();
+  if (pDone.length === seq.length) { pOver = true; return say(m, pS === "cheveu" ? "Bravo ! Ta lame est prête : sans bulles, sans trace de doigt. Essaie maintenant le sel." : "Bravo ! Une préparation à sec, sans eau : les cristaux de sel sont bien visibles.", "ok"); }
+  say(m, "Oui ! Quel est le geste suivant ?", "ok");
+}
+function prepDraw() {
+  let s = "";
+  if (pL.platine) s += '<rect x="20" y="150" width="360" height="40" rx="4" fill="#64748b"/><rect x="40" y="132" width="70" height="8" rx="3" fill="#e2e8f0" stroke="#334155"/><rect x="290" y="132" width="70" height="8" rx="3" fill="#e2e8f0" stroke="#334155"/>';
+  if (pL.lame) s += '<rect x="50" y="60" width="300" height="110" rx="4" fill="#eef6fb" stroke="#64748b" stroke-width="2"/>';
+  if (pL.goutte && !pL.lamelle) s += '<ellipse cx="200" cy="115" rx="34" ry="22" fill="#9cc9ee" opacity=".8"/>';
+  if (pL.goutte && pL.lamelle) s += '<rect x="148" y="72" width="104" height="86" fill="#9cc9ee" opacity=".5"/>';
+  if (pL.objet) s += '<path d="M150,128 C175,95 210,140 250,104" fill="none" stroke="#5b3a1e" stroke-width="3"/>';
+  if (pL.sel && !pL.dissous) [[185,105],[200,118],[212,102],[193,128],[220,122],[178,118]].forEach(([x,y]) => s += `<rect x="${x}" y="${y}" width="8" height="8" fill="#fff" stroke="#475569" transform="rotate(20 ${x} ${y})"/>`);
+  if (pL.lamelle) s += '<rect x="148" y="72" width="104" height="86" fill="#ffffff" fill-opacity=".25" stroke="#475569" stroke-width="2"/>';
+  if (pL.bulles) [[170,95,9],[228,135,7],[215,92,5],[180,140,6]].forEach(([x,y,r]) => s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".7" stroke="#111" stroke-width="3"/>`);
+  if (pL.doigt) for (let r = 6; r <= 30; r += 6) s += `<ellipse cx="205" cy="112" rx="${r}" ry="${r * 0.75}" fill="none" stroke="#7c6a58" stroke-width="2" opacity=".6"/>`;
+  if (!s) s = '<text x="200" y="120" text-anchor="middle" font-size="18" fill="#64748b">La table est vide.</text>';
+  $("#prepSvg").innerHTML = s;
+}
+$("#prepCheveu").addEventListener("click", () => prepStart("cheveu"));
+$("#prepSel").addEventListener("click", () => prepStart("sel"));
+$("#prepReset").addEventListener("click", () => prepStart(pS));
+prepStart("cheveu");
+
+/* ---------- 2. trier les lames ---------- */
+const TA = [["ok","Bien préparée"],["bulles","Bulles d'air"],["trop","Trop d'eau"],["sans","Pas de lamelle"],["replie","Épiderme replié"],["doigt","Trace de doigt"]];
+const TWHY = { ok: "Regarde mieux : cette lame a un défaut.", bulles: "Cherche des ronds au contour noir épais.", trop: "Regarde la lame : l'eau déborde-t-elle autour de la lamelle ?", sans: "Regarde la lame : y a-t-il une lamelle ?", replie: "Cherche une bande plus sombre où les cellules se superposent.", doigt: "Cherche des lignes courbes grises par-dessus." };
+let tItems = [], tI = 0, tScore = 0, tFirst = true, tWait = false;
+function cellsSVG(o) {
+  let c = "";
+  for (let j = 0; j < 12; j++) for (let i = -1; i < 4; i++) {
+    const x = i * 90 + (j % 2) * 45 + 5, y = j * 24 - 10;
+    c += `<rect x="${x}" y="${y}" width="90" height="24" fill="#f3e7c3" stroke="#8b6a3e" stroke-width="1.6"/><ellipse cx="${x + 30 + ((i * 7 + j * 13) % 30)}" cy="${y + 12}" rx="6" ry="5" fill="#a3814e"/>`;
+  }
+  let extra = "";
+  if (o === "replie") extra = `<g clip-path="url(#band)" opacity=".55"><g transform="translate(18 9) rotate(4 130 130)">${c}</g></g><rect width="260" height="260" fill="#6b4f2a" opacity=".12" clip-path="url(#band)"/>`;
+  if (o === "doigt") for (let r = 14; r < 150; r += 11) extra += `<ellipse cx="150" cy="160" rx="${r}" ry="${r * 0.7}" fill="none" stroke="#5f5346" stroke-width="3.5" opacity=".33"/>`;
+  if (o === "bulles") [[90,95,26],[175,150,18],[120,190,12],[190,80,9]].forEach(([x,y,r]) => extra += `<g class="bub"><circle cx="${x}" cy="${y}" r="${r}" fill="#ffffff" fill-opacity=".8" stroke="#111" stroke-width="${Math.max(5, r / 3)}"/><circle cx="${x - r / 3}" cy="${y - r / 3}" r="${r / 5}" fill="#fff"/></g>`);
+  const blurAll = o === "trop" ? ' filter="url(#bl)"' : "";
+  const half = o === "sans" ? `<g filter="url(#bl)" clip-path="url(#half)">${c}</g>` : "";
+  return `<defs><clipPath id="circ"><circle cx="130" cy="130" r="125"/></clipPath><clipPath id="band"><path d="M0,120 L260,150 L260,200 L0,170 Z"/></clipPath><clipPath id="half"><rect x="130" y="0" width="130" height="260"/></clipPath><filter id="bl"><feGaussianBlur stdDeviation="${o === "trop" ? 2.2 : 3.5}"/></filter></defs>
+  <circle cx="130" cy="130" r="129" fill="#111"/><g clip-path="url(#circ)"><rect width="260" height="260" fill="#fbf8ef"/><g${blurAll}>${c}</g>${half}${extra}${o === "trop" ? '<path d="M0,200 Q80,185 130,205 T260,195 L260,260 L0,260 Z" fill="#9cc9ee" opacity=".35"/>' : ""}</g>`;
+}
+function topSVG(o) {
+  let s = '<rect x="20" y="30" width="260" height="100" rx="4" fill="#eef6fb" stroke="#64748b" stroke-width="2"/>';
+  if (o === "trop") s += '<path d="M95,50 Q150,22 210,48 Q236,85 205,118 Q150,140 92,115 Q68,82 95,50 Z" fill="#9cc9ee" opacity=".75"/>';
+  s += o === "sans" ? '<ellipse cx="150" cy="80" rx="34" ry="24" fill="#9cc9ee" opacity=".85"/><path d="M128,82 Q150,70 170,84" stroke="#a3814e" stroke-width="5" fill="none"/>'
+    : '<rect x="110" y="42" width="80" height="76" fill="#9cc9ee" opacity=".45"/><path d="M125,70 L175,64 L178,96 L128,100 Z" fill="#e8d7a8" opacity=".9"/>' + (o === "replie" ? '<path d="M125,82 L177,78 L178,96 L128,100 Z" fill="#a3814e" opacity=".6"/>' : '') + '<rect x="110" y="42" width="80" height="76" fill="none" stroke="#475569" stroke-width="2"/>';
+  if (o === "bulles") s += '<circle cx="130" cy="58" r="5" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="170" cy="105" r="4" fill="#fff" stroke="#111" stroke-width="2"/>';
+  if (o === "doigt") for (let r = 4; r <= 20; r += 4) s += `<ellipse cx="158" cy="86" rx="${r}" ry="${r * 0.75}" fill="none" stroke="#7c6a58" stroke-width="1.6" opacity=".7"/>`;
+  return s;
+}
+function triStart() { tItems = shuffle(["ok","ok","ok","bulles","trop","sans","replie","doigt"]); tI = 0; tScore = 0; $("#triRestart").hidden = true; triShow(); }
+function triShow() {
+  const o = tItems[tI]; tFirst = true; tWait = false;
+  $("#triCount").textContent = `Lame ${tI + 1} sur ${tItems.length}`;
+  $("#triTop").innerHTML = topSVG(o); $("#triView").innerHTML = cellsSVG(o);
+  $$("#triView .bub").forEach(b => b.addEventListener("click", () => { if (!tWait) return; tWait = false; b.querySelector("circle").setAttribute("stroke", "#c1121f"); say($("#triMsg"), "Exactement : une bulle d'air, contour noir épais et centre clair. Elle vient d'une lamelle posée trop vite.", "ok"); triDone(); }));
+  const box = $("#triAnswers"); box.innerHTML = "";
+  TA.forEach(([k, t]) => { const b = document.createElement("button"); b.textContent = t; b.addEventListener("click", () => triAnswer(k)); box.append(b); });
+  $("#triNext").hidden = true; say($("#triMsg"), "Observe bien les deux images, puis choisis.");
+}
+function triAnswer(k) {
+  if (!$("#triNext").hidden || tWait) return;
+  const o = tItems[tI];
+  if (k === o) {
+    if (tFirst) tScore++;
+    if (o === "bulles") { tWait = true; return say($("#triMsg"), "Oui ! Maintenant, montre une bulle d'air : clique dessus dans l'image du microscope.", "ok"); }
+    say($("#triMsg"), o === "ok" ? "Oui : lamelle bien posée, pas de bulles, cellules nettes." : "Oui, bien vu !", "ok"); return triDone();
+  }
+  tFirst = false; say($("#triMsg"), TWHY[o === "ok" ? "ok" : o] || "Regarde encore.", "bad");
+  if (o === "ok") say($("#triMsg"), "Non : regarde bien, cette lame est-elle vraiment mal préparée ?", "bad");
+}
+function triDone() {
+  $$("#triAnswers button").forEach(b => b.disabled = true);
+  if (tI < tItems.length - 1) $("#triNext").hidden = false;
+  else { $("#triRestart").hidden = false; say($("#triMsg"), `Tu as trié les ${tItems.length} lames. Bonnes réponses du premier coup : ${tScore} sur ${tItems.length}.`, "ok"); }
+}
+$("#triNext").addEventListener("click", () => { tI++; triShow(); });
+$("#triRestart").addEventListener("click", triStart);
+triStart();
+
+/* ---------- 3. régler et observer ---------- */
+const IDEAL = { 4: 42, 10: 60, 40: 78 }, TOL = { 4: 5, 10: 3, 40: 1.5 }, RAD = { 4: 2.2, 10: 0.9, 40: 0.22 }, KB = { 4: 1, 10: 1.6, 40: 2.6 };
+const ANG = 20 * Math.PI / 180, CA = Math.cos(ANG), SA = Math.sin(ANG);
+const MIS = [
+  { sp: "cheveu", t: "Allume ton microscope", d: "Oriente le miroir jusqu'à voir un rond bien clair dans l'oculaire.",
+    h: ["Fais glisser le curseur du miroir.", "Arrête-toi quand le rond est bien blanc."] },
+  { sp: "cheveu", t: "Trouve le cheveu", d: "Au plus petit grossissement (×40 en tout), fais la mise au point : le cheveu doit être net.",
+    h: ["Vérifie que l'objectif ×4 est en place (bouton rouge).", "Monte la platine avec la grosse vis (vis macrométrique) jusqu'à ce que l'image devienne nette.", "Si c'est flou à nouveau, tu es allé trop loin : redescends un peu."] },
+  { sp: "cheveu", t: "Grossis le cheveu", d: "Centre le cheveu, puis observe-le à ×100, bien net.",
+    h: ["Déplace la lame pour mettre le cheveu au milieu du rond.", "Descends la platine AVANT de tourner le revolver.", "Choisis l'objectif ×10, puis remonte la platine jusqu'à l'image nette."] },
+  { sp: "oignon", t: "Nouvelle lame : l'épiderme d'oignon", d: "Observe les cellules à ×400 : nettes et au centre du champ.",
+    h: ["Commence à ×40 (objectif ×4) : trouve l'oignon et fais la mise au point.", "Déplace la lame pour avoir les cellules au centre.", "Descends la platine, passe à ×10, refais la mise au point. Puis redescends, passe à ×40.", "À ×400, finis avec la vis micrométrique (la petite) : elle bouge très peu."] }
+];
+let R = {};
+const cv = $("#cv"), ctx = cv.getContext("2d");
+function misLoad(i, keepLight) {
+  const m = MIS[i];
+  const same = keepLight === "same" && i > 0 && MIS[i - 1].sp === m.sp && !R.broken;
+  if (same) Object.assign(R, { mi: i, done: false, low: false });
+  else R = { mi: i, obj: 4, h: 10, mirror: keepLight ? R.mirror : 10, ox: m.sp === "cheveu" ? 0.9 : 1.6, oy: m.sp === "cheveu" ? -0.7 : 1.0, broken: false, low: false, done: false };
+  $("#mirror").value = R.mirror;
+  $("#misTitle").textContent = `Mission ${i + 1} sur ${MIS.length} : ${m.t}`;
+  $("#misText").textContent = m.d;
+  $("#misHint").innerHTML = m.h.map(x => `<li>${x}</li>`).join("");
+  $("#misNext").hidden = true; $("#newSlide").hidden = true;
+  say($("#regMsg"), "À toi de régler le microscope.");
+  update();
+}
+const light = () => Math.max(0.05, Math.min(1, 1 - Math.abs(R.mirror - 65) / 45));
+const sharp = () => Math.abs(R.h - IDEAL[R.obj]) <= TOL[R.obj];
+function seen(fr) {
+  const r = RAD[R.obj] * fr;
+  if (MIS[R.mi].sp === "cheveu") return Math.abs(-SA * R.ox + CA * R.oy) < r;
+  return (R.ox / 1.3) ** 2 + (R.oy / 1.0) ** 2 < (R.obj === 40 ? 0.7 : 1);
+}
+function crash(t) { R.broken = true; $("#newSlide").hidden = false; say($("#regMsg"), t, "bad"); update(); }
+function check() {
+  if (R.broken || R.done) return;
+  const i = R.mi, ok = light() > 0.75; let win = false;
+  if (sharp() && R.obj < 40 && seen(0.8)) R.low = true;
+  if (i === 0) win = ok;
+  if (i === 1) win = ok && R.obj === 4 && sharp() && seen(0.8);
+  if (i === 2) win = ok && R.obj === 10 && sharp() && seen(0.4);
+  if (i === 3) win = ok && R.obj === 40 && sharp() && seen(1);
+  if (win) {
+    R.done = true;
+    if (i < MIS.length - 1) { $("#misNext").hidden = false; say($("#regMsg"), "Bravo, mission réussie !", "ok"); }
+    else say($("#regMsg"), "Bravo ! Tu vois les cellules d'oignon à ×400 : chaque petit casier est une cellule, avec son noyau. Tu sais régler un microscope.", "ok");
+  }
+}
+function update() {
+  $$("#objBtns button").forEach(b => b.classList.toggle("on", +b.dataset.o === R.obj));
+  $("#gauge").style.width = R.h + "%";
+  $("#magTxt").textContent = `Oculaire ×10 × objectif ×${R.obj} = ×${10 * R.obj}`;
+  drawField(); check();
+}
+function rnd(i, j, k) { const x = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return x - Math.floor(x); }
+function drawField() {
+  if (!R.obj) return;
+  const W = 360, C = 180, Rv = RAD[R.obj], s = C / Rv;
+  const X = wx => C + (wx - R.ox) * s, Y = wy => C + (wy - R.oy) * s;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#fbf8ef"; ctx.fillRect(0, 0, W, W);
+  if (MIS[R.mi].sp === "cheveu") {
+    ctx.save(); ctx.translate(X(0), Y(0)); ctx.rotate(ANG); ctx.scale(s, s);
+    const w = 0.08, tc = R.ox * CA + R.oy * SA, a = tc - 2 * Rv, b = tc + 2 * Rv;
+    const g = ctx.createLinearGradient(0, -w / 2, 0, w / 2); g.addColorStop(0, "#6b4423"); g.addColorStop(0.5, "#b88457"); g.addColorStop(1, "#6b4423");
+    ctx.fillStyle = g; ctx.fillRect(a, -w / 2, b - a, w);
+    if (s > 150) { ctx.fillStyle = "rgba(60,35,15,.55)"; for (let t = Math.floor(a / 0.05) * 0.05; t < b; t += 0.05) if (rnd(Math.round(t * 100), 1, 2) > 0.3) ctx.fillRect(t, -w * 0.1, 0.035, w * 0.2); }
+    if (s > 300) { ctx.strokeStyle = "rgba(50,30,12,.6)"; ctx.lineWidth = 1.2 / s; for (let t = Math.floor(a / 0.03) * 0.03; t < b; t += 0.03) { ctx.beginPath(); ctx.moveTo(t, -w / 2); ctx.quadraticCurveTo(t + 0.014, 0, t, w / 2); ctx.stroke(); } }
+    ctx.restore();
+  } else {
+    const ch = 0.065, cw = 0.24;
+    const j0 = Math.floor((R.oy - Rv) / ch) - 1, j1 = Math.ceil((R.oy + Rv) / ch) + 1;
+    ctx.lineWidth = Math.max(0.6, 0.006 * s);
+    for (let j = j0; j <= j1; j++) {
+      const off = (j % 2) * cw / 2, i0 = Math.floor((R.ox - Rv - off) / cw) - 1, i1 = Math.ceil((R.ox + Rv - off) / cw) + 1;
+      for (let i = i0; i <= i1; i++) {
+        const x = i * cw + off, y = j * ch, cx = x + cw / 2, cy = y + ch / 2;
+        if ((cx / 1.4) ** 2 + (cy / 1.1) ** 2 > 1 + 0.15 * rnd(i, j, 3)) continue;
+        ctx.fillStyle = "#f1e3b8"; ctx.strokeStyle = "#8b6a3e";
+        ctx.fillRect(X(x), Y(y), cw * s, ch * s); ctx.strokeRect(X(x), Y(y), cw * s, ch * s);
+        ctx.fillStyle = "#9c7a45"; ctx.beginPath();
+        ctx.ellipse(X(x + cw * (0.25 + 0.5 * rnd(i, j, 1))), Y(y + ch * (0.35 + 0.3 * rnd(i, j, 2))), 0.012 * s, 0.01 * s, 0, 0, 7); ctx.fill();
+      }
+    }
+  }
+  ctx.fillStyle = "rgba(90,80,70,.5)";
+  for (let k = 0; k < 14; k++) { const wx = (rnd(k, 9, 9) - 0.5) * 6, wy = (rnd(k, 5, 7) - 0.5) * 6; ctx.beginPath(); ctx.arc(X(wx), Y(wy), Math.max(1, 0.01 * s), 0, 7); ctx.fill(); }
+  const d = Math.abs(R.h - IDEAL[R.obj]);
+  const bl = d <= TOL[R.obj] ? 0 : Math.min(14, (d - TOL[R.obj]) * KB[R.obj]);
+  if (R.broken) {
+    ctx.strokeStyle = "#222"; ctx.lineWidth = 3;
+    for (let k = 0; k < 9; k++) { ctx.beginPath(); ctx.moveTo(C, C); let x = C, y = C; const a0 = k * 0.7 + 0.3; for (let n = 0; n < 5; n++) { x += Math.cos(a0 + (rnd(k, n, 4) - 0.5)) * 40; y += Math.sin(a0 + (rnd(k, n, 5) - 0.5)) * 40; ctx.lineTo(x, y); } ctx.stroke(); }
+    cv.style.filter = "none";
+  } else cv.style.filter = `blur(${bl.toFixed(1)}px) brightness(${(0.08 + 0.92 * light()).toFixed(2)})`;
+}
+$("#mirror").addEventListener("input", e => { if (R.broken) return; R.mirror = +e.target.value; update(); });
+$$("#objBtns button").forEach(b => b.addEventListener("click", () => {
+  if (R.broken) return; const o = +b.dataset.o; if (o === R.obj) return;
+  if (R.h > 30) return crash("Crac ! La lame est cassée : tu as tourné le revolver sans descendre la platine. Réflexe : je descends la platine avant de changer d'objectif. Clique sur « Nouvelle lame ».");
+  R.obj = o;
+  if (o === 40 && !R.low) say($("#regMsg"), "Astuce de chercheur : on commence toujours au plus petit grossissement, on trouve l'objet, puis on grossit.", "bad");
+  else say($("#regMsg"), `Objectif ×${o} en place. Fais la mise au point.`);
+  update();
+}));
+$$("[data-v]").forEach(b => b.addEventListener("click", () => {
+  if (R.broken) return; const v = +b.dataset.v;
+  R.h = Math.max(0, Math.min(100, R.h + v));
+  if (R.obj === 40 && R.h > IDEAL[40] + 7) return crash("Crac ! L'objectif ×40 a touché la lame : la platine est montée trop haut. À ×400, on monte tout doucement avec la petite vis. Clique sur « Nouvelle lame ».");
+  if (R.obj === 40 && Math.abs(v) === 5 && R.h > IDEAL[40] - 10) say($("#regMsg"), "Attention, la lame est tout près de l'objectif ! À ×400, termine avec la vis micrométrique (la petite).", "bad");
+  update();
+}));
+$$("[data-m]").forEach(b => b.addEventListener("click", () => {
+  if (R.broken) return; const [dx, dy] = b.dataset.m.split(",").map(Number), st = RAD[R.obj] * 0.25;
+  R.ox += dx * st; R.oy += dy * st; R.ox = Math.max(-3, Math.min(3, R.ox)); R.oy = Math.max(-3, Math.min(3, R.oy)); update();
+}));
+$("#misNext").addEventListener("click", () => misLoad(R.mi + 1, "same"));
+$("#newSlide").addEventListener("click", () => { misLoad(R.mi, true); say($("#regMsg"), "Nouvelle lame posée, platine descendue, objectif ×4. Recommence la mission."); });
+$("#misRestart").addEventListener("click", () => misLoad(0, false));
+misLoad(0, false);
+
+/* ---------- 4. calculer ---------- */
+let cQ = [], cI = 0, cTry = 0;
+function calStart() {
+  cQ = shuffle([[10,4],[10,10],[10,40],[15,4],[5,10],[15,10]].map(x => ({ t: "A", o: x[0], b: x[1] })).concat([40,100,400].map(t => ({ t: "B", v: t }))));
+  cI = 0; calShow();
+}
+function calShow() {
+  const q = cQ[cI]; cTry = 0; $("#calNext").hidden = true;
+  $("#calCount").textContent = `Question ${cI + 1} sur ${cQ.length}`;
+  const box = $("#calInput"); box.innerHTML = "";
+  if (q.t === "A") {
+    $("#calQ").textContent = `Oculaire ×${q.o} et objectif ×${q.b} : quel est le grossissement ?`;
+    const lab = document.createElement("span"); lab.className = "big"; lab.textContent = "×";
+    const inp = document.createElement("input"); inp.type = "number"; inp.id = "calAns"; inp.setAttribute("aria-label", "Grossissement");
+    const b = document.createElement("button"); b.className = "main"; b.textContent = "Valider";
+    const go = () => calCheck(+inp.value === q.o * q.b, `${q.o} × ${q.b} = ${q.o * q.b}`);
+    b.addEventListener("click", go); inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+    box.append(lab, inp, b); inp.focus();
+  } else {
+    $("#calQ").textContent = `Je veux observer à ×${q.v} avec l'oculaire ×10. Quel objectif dois-je mettre ?`;
+    [4, 10, 40].forEach(o => { const b = document.createElement("button"); b.textContent = `Objectif ×${o}`; b.addEventListener("click", () => calCheck(o * 10 === q.v, `10 × ${q.v / 10} = ${q.v}`)); box.append(b); });
+  }
+  say($("#calMsg"), "");
+}
+function calCheck(ok, sol) {
+  if (!$("#calNext").hidden) return;
+  if (ok) { say($("#calMsg"), `Juste : ${sol}.`, "ok"); }
+  else { cTry++; if (cTry < 2) return say($("#calMsg"), "Pas tout à fait. Rappel : grossissement = oculaire × objectif. Essaie encore.", "bad"); say($("#calMsg"), `La réponse : ${sol}.`, "bad"); }
+  if (cI < cQ.length - 1) $("#calNext").hidden = false;
+  else { $("#calMsg").textContent += " C'était la dernière question. Bravo pour tes calculs !"; const r = document.createElement("button"); r.textContent = "Recommencer"; r.addEventListener("click", calStart); $("#calInput").append(r); }
+}
+$("#calNext").addEventListener("click", () => { cI++; calShow(); });
+calStart();
+
+/* ---------- 5. ranger ---------- */
+const RA = { desc: "Descendre la platine avec la vis macrométrique", lame: "Retirer la lame (en la tenant par les bords)", obj: "Tourner le revolver sur le plus petit objectif (×4)", housse: "Mettre la housse sur le microscope" };
+let G = {};
+function rgStart() {
+  G = { h: 80, lame: true, obj: 40, housse: false, over: false };
+  const box = $("#rgActions"); box.innerHTML = "";
+  shuffle(Object.keys(RA)).forEach(k => { const b = document.createElement("button"); b.textContent = RA[k]; b.addEventListener("click", () => rgDo(k)); box.append(b); });
+  say($("#rgMsg"), "Par quoi commences-tu ?"); rgDraw();
+}
+function rgDraw() {
+  const it = [["Platine descendue", G.h <= 30], ["Lame retirée", !G.lame], ["Plus petit objectif en place", G.obj === 4], ["Housse mise", G.housse]];
+  $("#rgStatus").innerHTML = it.map(([t, ok]) => `<li><span class="${ok ? "okmark" : "badmark"}">${ok ? "✔" : "✖"}</span> ${t}</li>`).join("");
+}
+function rgDo(k) {
+  if (G.over) return; const m = $("#rgMsg");
+  if (k === "desc") { G.h = 10; say(m, "Platine descendue.", "ok"); }
+  if (k === "lame") { G.lame = false; say(m, "Lame retirée. Elle sera lavée.", "ok"); }
+  if (k === "obj") { if (G.h > 30) { G.over = true; rgDraw(); return say(m, "Crac ! " + (G.lame ? "La lame s'est cassée" : "L'objectif a heurté la platine") + " : la platine était encore en haut. Clique sur « Recommencer ».", "bad"); } G.obj = 4; say(m, "Le plus petit objectif est en place.", "ok"); }
+  if (k === "housse") { if (G.h > 30 || G.lame || G.obj !== 4) return say(m, "Pas encore : vérifie tout avant de couvrir le microscope.", "bad"); G.housse = true; G.over = true; rgDraw(); return say(m, "Bravo ! Microscope rangé : platine en bas, sans lame, petit objectif, housse. Il sera prêt pour la prochaine classe.", "ok"); }
+  rgDraw();
+}
+$("#rgReset").addEventListener("click", rgStart);
+rgStart();
+
+/* ---------- 6. dessin d'observation ---------- */
+(function () {
+  let s = "";
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 3; i++) {
+    const x = 40 + i * 110 + (j % 2) * 30, y = 40 + j * 48;
+    s += `<path d="M${x},${y} L${x + 108},${y + 3} L${x + 106},${y + 47} L${x - 2},${y + 44} Z" fill="none" stroke="#222" stroke-width="1.6"/><ellipse cx="${x + 40 + (i * 13 + j * 7) % 30}" cy="${y + 24}" rx="9" ry="7" fill="none" stroke="#222" stroke-width="1.6"/><ellipse cx="${x + 40 + (i * 13 + j * 7) % 30}" cy="${y + 24}" rx="3" ry="2" fill="#555"/>`;
+  }
+  const nx = 40 + 110 + 30 + 40 + (13 + 7) % 30, ny = 40 + 48 + 24;
+  s += `<line x1="${nx}" y1="${ny}" x2="20" y2="250" stroke="#111" stroke-width="1.5"/><text x="10" y="262" font-size="18">①</text>`;
+  s += `<line x1="378" y1="196" x2="404" y2="250" stroke="#111" stroke-width="1.5"/><text x="398" y="266" font-size="18">②</text>`;
+  $("#dSvg").innerHTML = s;
+})();
+$("#dCheck").addEventListener("click", () => {
+  const v = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+  const res = [
+    ["le titre", $("#dTitle").value === "Cellules d'épiderme d'oignon"],
+    ["la légende ①", $("#dL1").value === "noyau"],
+    ["la légende ②", $("#dL2").value === "cellule"],
+    ["le grossissement", $("#dMag").value === "× 400"],
+    ["l'outil", v("dTool") === "crayon"],
+    ["ce qu'on dessine", v("dWhat") === "vois"],
+    ["les traits de légende", v("dRule") === "regle"]
+  ];
+  const bad = res.filter(r => !r[1]).map(r => r[0]);
+  if (!bad.length) say($("#dMsg"), "Bravo ! Un vrai dessin d'observation : au crayon, ce qu'on voit, un titre, le grossissement et des légendes tracées à la règle.", "ok");
+  else say($("#dMsg"), "Presque ! À revoir : " + bad.join(", ") + ".", "bad");
+});
+
+show();
+}
+</script>
+</body>
+</html>
