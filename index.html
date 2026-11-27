@@ -278,7 +278,7 @@ const PA = {
 };
 const PREP = {
   cheveu: { title: "Préparation avec eau : le cheveu", seq: ["lame","goutte","objet","lamelle","platine"], acts: ["lame","goutte","objet","lamelle","plat","doigt","platine"],
-    hint: "L'ordre : la lame, la goutte d'eau, le cheveu dans la goutte, la lamelle inclinée à 45° qu'on laisse descendre (elle chasse l'air), puis la lame sur la platine." },
+    hint: "L'ordre : la lame, la goutte d'eau et le cheveu (dans un ordre ou dans l'autre), la lamelle inclinée à 45° qu'on laisse descendre (elle chasse l'air), puis la lame sur la platine." },
   sel: { title: "Préparation à sec : le sel", seq: ["lame","sel","platine"], acts: ["lame","sel","goutte","lamelle","doigt","platine"],
     hint: "Le sel s'observe à sec : la lame, quelques grains, puis la lame sur la platine. Surtout pas d'eau : le sel se dissoudrait." }
 };
@@ -302,8 +302,10 @@ function prepDo(a) {
   if (a === "plat") { if (pS === "cheveu" && next === "lamelle") { pL.lamelle = true; pL.bulles = true; return prepFail("Des bulles d'air sont restées prisonnières sous la lamelle : au microscope, on verra des ronds noirs."); } return say(m, "Pas maintenant.", "bad"); }
   if (pS === "sel" && a === "goutte") { if (pL.sel) { pL.goutte = true; pL.dissous = true; return prepFail("Les cristaux ont disparu : le sel s'est dissous dans l'eau, comme à l'investigation 6. Le sel s'observe à sec."); } return say(m, "Pour le sel, on n'utilise pas d'eau : c'est une préparation à sec.", "bad"); }
   if (pS === "sel" && a === "lamelle") { if (pL.sel && !pL.lamelle) { pL.lamelle = true; prepDraw(); return say(m, "Possible : à sec, une lamelle protège les grains. Ce n'est pas obligatoire. Continue.", "ok"); } return say(m, "Pas maintenant.", "bad"); }
-  if (a !== next) return say(m, "Pas encore : ce n'est pas le bon moment pour ce geste. Que faut-il faire avant ?", "bad");
+  const flex = pS === "cheveu" && ((a === "objet" && next === "goutte") || (a === "goutte" && next === "objet"));
+  if (a !== next && !flex) return say(m, "Pas encore : ce n'est pas le bon moment pour ce geste. Que faut-il faire avant ?", "bad");
   pDone.push(a); pL[a] = true; prepDraw();
+  if (flex && a === "objet") return say(m, "Ça marche aussi : on peut poser le cheveu d'abord, puis la goutte d'eau par-dessus. Quel est le geste suivant ?", "ok");
   if (pDone.length === seq.length) { pOver = true; return say(m, pS === "cheveu" ? "Bravo ! Ta lame est prête : sans bulles, sans trace de doigt. Essaie maintenant le sel." : "Bravo ! Une préparation à sec, sans eau : les cristaux de sel sont bien visibles.", "ok"); }
   say(m, "Oui ! Quel est le geste suivant ?", "ok");
 }
