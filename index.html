@@ -12,17 +12,17 @@
    PICTURE: le microscope légendé, puis le champ du microscope (rond) dans chaque jeu
    COLOUR and TYPE: blanc paillasse, encre bleu de Prusse, accent carmin ; Atkinson Hyperlegible (lisibilité)
    LAYOUT: une colonne, gros boutons, une vue par jeu, retour à l'atelier toujours visible */
-:root{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0f1620);--card:light-dark(#ffffff,#18222f);--ink:light-dark(#10233f,#e6edf5);--soft:light-dark(#4a5b72,#a9b8ca);--line:light-dark(#d6dee8,#2c3a4c);--blue:light-dark(#0b4f8a,#7cb6ee);--red:light-dark(#c1121f,#ff6b74);--ok:light-dark(#1d7a3a,#6fd08f);--okbg:light-dark(#e6f4ea,#173222);--badbg:light-dark(#fdeaea,#3a1b1e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#f4f7fb;--card:#ffffff;--ink:#10233f;--soft:#4a5b72;--line:#d6dee8;--blue:#0b4f8a;--red:#c1121f;--ok:#1d7a3a;--okbg:#e6f4ea;--badbg:#fdeaea;--hov:#eaf2fb}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1620;--card:#18222f;--ink:#e6edf5;--soft:#a9b8ca;--line:#2c3a4c;--blue:#7cb6ee;--red:#ff6b74;--ok:#6fd08f;--okbg:#173222;--badbg:#3a1b1e;--hov:#203247}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-header{display:flex;align-items:center;gap:14px;padding:14px max(4vw,14px);background:var(--blue);color:#fff;position:sticky;top:0;z-index:5}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+header{display:flex;align-items:center;gap:14px;padding:14px max(4vw,14px);background:#0b4f8a;color:#fff;position:sticky;top:0;z-index:5}
 header h1{font-size:clamp(22px,4vw,30px);margin:0;line-height:1.1}
 main{max-width:1100px;margin:0 auto;padding:18px max(4vw,14px) 60px}
 h2{font-size:clamp(24px,4vw,32px);line-height:1.1;margin:6px 0 10px}
 p{margin:.4em 0}
 button{font:inherit;font-size:17px;min-height:46px;padding:8px 16px;border-radius:12px;border:2px solid var(--blue);background:var(--card);color:var(--ink);cursor:pointer}
-button:hover{background:light-dark(#eaf2fb,#203247)}
+button:hover{background:var(--hov)}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 button.main{background:var(--blue);color:#fff}
 button[disabled]{opacity:.45;cursor:default}
@@ -31,7 +31,7 @@ button[disabled]{opacity:.45;cursor:default}
 .plate{background:#fff;border-radius:16px;padding:8px;border:1px solid var(--line)}
 .plate svg{display:block;width:100%;height:auto}
 .part,.lab{cursor:pointer}
-.part.hl>*{filter:drop-shadow(0 0 4px #c1121f)}
+.part.hl>*{stroke:#c1121f!important;stroke-width:3px}
 .lab.hl rect{fill:#fde2e4;stroke:#c1121f;stroke-width:2.5}
 .homegrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
 #info{min-height:150px}
@@ -49,7 +49,7 @@ summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:32px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .actions{display:grid;gap:8px}
 .actions button{text-align:left}
-.field{position:relative;width:min(100%,380px);aspect-ratio:1;margin:0 auto;border-radius:50%;background:#000;padding:10px}
+.field{position:relative;width:100%;max-width:380px;aspect-ratio:1;margin:0 auto;border-radius:50%;background:#000;padding:10px}
 .field canvas{width:100%;height:100%;border-radius:50%;display:block}
 .ctrl{display:grid;gap:12px}
 .ctrl h4{margin:0 0 4px;font-size:16px;color:var(--soft)}
@@ -73,12 +73,19 @@ select{font:inherit;font-size:17px;min-height:46px;border-radius:10px;border:2px
 .drawing{background:#fff;border-radius:12px;padding:8px;color:#111}
 .okmark{color:var(--ok);font-weight:700}.badmark{color:var(--red);font-weight:700}
 [hidden]{display:none!important}
+@supports not (aspect-ratio:1){.field{height:0;padding-bottom:100%;}.field canvas{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 20px)}}
+@media(max-width:560px){header{flex-wrap:wrap;gap:8px}#ttsBtn{margin-left:0!important;font-size:15px;min-height:40px}}
+#ttsBtn{margin-left:auto;background:#fff;color:#0b4f8a;border-color:#fff;white-space:nowrap}
+#ttsBtn[aria-pressed=true]{background:#ffd166;border-color:#ffd166;color:#10233f}
+.ttsbar{display:none;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+body.tts .ttsbar{display:flex}
+.ttsbar button{min-height:40px;font-size:16px;border-style:dashed}
 @media(max-width:760px){.homegrid,.two,.views{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><button id="homeBtn" hidden>← Atelier</button><h1>Mon atelier microscope</h1></header>
+<header><button id="homeBtn" hidden>← Atelier</button><h1>Mon atelier microscope</h1><button id="ttsBtn" aria-pressed="false" hidden>🔊 Lecture vocale</button></header>
 <main>
 
 <section id="v-home">
@@ -218,7 +225,72 @@ select{font:inherit;font-size:17px;min-height:46px;border-radius:10px;border:2px
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const say = (el, txt, kind) => { el.textContent = txt; el.className = "msg" + (kind ? " " + kind : ""); };
+const say = (el, txt, kind) => { el.textContent = txt; el.className = "msg" + (kind ? " " + kind : ""); if (typeof speak === "function") speak(txt); };
+
+
+/* ---------- lecture vocale ---------- */
+const TTS = { on: false, voice: null, ok: "speechSynthesis" in window && "SpeechSynthesisUtterance" in window };
+function ttsVoice() {
+  if (!TTS.ok) return null;
+  const vs = speechSynthesis.getVoices();
+  return vs.find(v => /^fr(-|_)FR/i.test(v.lang) && /google|amelie|amélie|thomas|audrey|marie|hortense|denise/i.test(v.name)) || vs.find(v => /^fr(-|_)FR/i.test(v.lang)) || vs.find(v => /^fr/i.test(v.lang)) || null;
+}
+if (TTS.ok && "onvoiceschanged" in speechSynthesis) speechSynthesis.onvoiceschanged = () => { TTS.voice = ttsVoice(); };
+const clean = t => (t || "").replace(/✖/g, " À faire : ").replace(/✔/g, " Fait : ").replace(/[▲▼◀▶①②③④🔊🔈←]/g, " ").replace(/à ×\s?(\d)/g, "au grossissement $1").replace(/×/g, " fois ").replace(/=/g, " égale ").replace(/\s+/g, " ").replace(/([.!?:;,])(\s*\.)+/g, "$1").replace(/(\s*\.){2,}/g, ".").replace(/^\s*\.\s*/, "").trim();
+const txt = el => { const c = el.cloneNode(true); c.querySelectorAll("select, button, input, .ttsbar, #calInput").forEach(x => x.remove()); c.querySelectorAll("p, h3, h4, li, div, label").forEach(x => x.after(". ")); return (c.textContent || "").replace(/\s+/g, " ").trim(); };
+function speak(text, keep) {
+  if (!TTS.on || !TTS.ok) return;
+  const t = clean(text); if (!t) return;
+  if (!keep) speechSynthesis.cancel();
+  if (!TTS.voice) TTS.voice = ttsVoice();
+  const raw = t.match(/[^.!?]+(?:[.!?]+|$)/g) || [t], parts = [];
+  raw.forEach(p => { p = p.trim(); if (parts.length && (p.length < 4 || /^\d+\.$/.test(parts[parts.length - 1]))) parts[parts.length - 1] += " " + p; else parts.push(p); });
+  parts.forEach(p => { p = p.trim(); if (!p) return; const u = new SpeechSynthesisUtterance(p); u.lang = "fr-FR"; if (TTS.voice) u.voice = TTS.voice; u.rate = 0.9; speechSynthesis.speak(u); });
+  if (speechSynthesis.paused) speechSynthesis.resume();
+}
+const vis = el => el && !el.hidden && el.offsetParent !== null;
+function curView() { return $$("main>section").find(x => !x.hidden); }
+function readConsigne() {
+  const sec = curView(); if (!sec) return;
+  const parts = [];
+  if (sec.id === "v-home") { parts.push("Mon atelier microscope.", txt($("#info")), "Choisis un jeu."); $$("#v-home .games button").forEach(b => parts.push([...b.children].map(x => x.textContent).join(". "))); }
+  else {
+    for (const el of sec.children) {
+      if (el.tagName === "DETAILS" || el.classList.contains("msg") || el.classList.contains("ttsbar")) continue;
+      if (el.classList.contains("row") && el.querySelector("button") && !el.querySelector("span")) continue;
+      if (el.matches("h2, p, .card")) { if (vis(el)) parts.push(txt(el)); }
+      else { const c = [...el.querySelectorAll("p, .card, span:not(:empty), label")].filter(x => vis(x) && !x.closest(".actions, .answers, button, .ttsbar, .ctrl, #calInput")); c.filter(x => !c.some(y => y !== x && y.contains(x))).forEach(x => parts.push(txt(x))); }
+    }
+  }
+  speak(parts.filter(Boolean).map(p => /[.!?:]$/.test(p) ? p : p + ".").join(" "));
+}
+function readChoix() {
+  const sec = curView(); if (!sec) return;
+  const bs = [...sec.querySelectorAll("#prepCheveu, #prepSel, .actions button, .answers button, #calInput button, select")].filter(vis);
+  if (!bs.length) { speak("Il n'y a pas de choix à lire ici."); return; }
+  speak(bs.map((b, i) => b.tagName === "SELECT" ? "Liste " + (i + 1) + " : " + [...b.options].slice(1).map(o => o.text).join(", ") : b.innerText).join(". ") + ".");
+}
+function ttsSet(on) {
+  TTS.on = on; document.body.classList.toggle("tts", on);
+  $("#ttsBtn").setAttribute("aria-pressed", on ? "true" : "false");
+  $("#ttsBtn").textContent = on ? "🔊 Lecture vocale : oui" : "🔈 Lecture vocale : non";
+  try { localStorage.setItem("atelierTTS", on ? "1" : "0"); } catch (e) {}
+  if (on) readConsigne(); else if (TTS.ok) speechSynthesis.cancel();
+}
+if (TTS.ok) {
+  $("#ttsBtn").hidden = false; $("#ttsBtn").textContent = "🔈 Lecture vocale : non";
+  $("#ttsBtn").addEventListener("click", () => ttsSet(!TTS.on));
+  $$("main>section").forEach(sec => {
+    const bar = document.createElement("div"); bar.className = "ttsbar";
+    const b1 = document.createElement("button"); b1.textContent = "🔊 Lire la consigne"; b1.addEventListener("click", readConsigne);
+    bar.append(b1);
+    if (sec.id !== "v-home") { const b2 = document.createElement("button"); b2.textContent = "🔊 Lire les choix"; b2.addEventListener("click", readChoix); bar.append(b2); }
+    const h = sec.querySelector("h2"); (sec.id === "v-home" ? sec.prepend(bar) : h.after(bar));
+  });
+  $$("details").forEach(d => d.addEventListener("toggle", () => { if (d.open) speak("Coup de pouce. " + [...d.children].filter(x => x.tagName !== "SUMMARY").map(x => x.innerText).join(". ")); }));
+  let saved = false; try { saved = localStorage.getItem("atelierTTS") === "1"; } catch (e) {}
+  if (saved) { TTS.on = true; document.body.classList.add("tts"); $("#ttsBtn").setAttribute("aria-pressed", "true"); $("#ttsBtn").textContent = "🔊 Lecture vocale : oui"; }
+}
 
 /* ---------- navigation ---------- */
 const VIEWS = ["preparer","trier","regler","calculer","ranger","dessiner"];
@@ -229,6 +301,7 @@ function show() {
   $("#homeBtn").hidden = v === "home";
   window.scrollTo(0, 0);
   if (v === "regler") drawField();
+  if (TTS.on) setTimeout(readConsigne, 150);
 }
 window.addEventListener("hashchange", show);
 $("#homeBtn").addEventListener("click", () => { location.hash = "home"; });
@@ -259,6 +332,7 @@ function pick(partId, name) {
   const h = document.createElement("h3"); h.textContent = name;
   const t = document.createElement("p"); t.textContent = ROLE[name];
   info.append(h, t);
+  speak(name + ". " + ROLE[name]);
 }
 labs.forEach(l => l.addEventListener("click", () => pick(l.dataset.part, l.dataset.name)));
 $$("#homeScope .part").forEach(p => p.addEventListener("click", () => {
@@ -536,7 +610,7 @@ function calCheck(ok, sol) {
   if (ok) { say($("#calMsg"), `Juste : ${sol}.`, "ok"); }
   else { cTry++; if (cTry < 2) return say($("#calMsg"), "Pas tout à fait. Rappel : grossissement = oculaire × objectif. Essaie encore.", "bad"); say($("#calMsg"), `La réponse : ${sol}.`, "bad"); }
   if (cI < cQ.length - 1) $("#calNext").hidden = false;
-  else { $("#calMsg").textContent += " C'était la dernière question. Bravo pour tes calculs !"; const r = document.createElement("button"); r.textContent = "Recommencer"; r.addEventListener("click", calStart); $("#calInput").append(r); }
+  else { $("#calMsg").textContent += " C'était la dernière question. Bravo pour tes calculs !"; speak($("#calMsg").textContent); const r = document.createElement("button"); r.textContent = "Recommencer"; r.addEventListener("click", calStart); $("#calInput").append(r); }
 }
 $("#calNext").addEventListener("click", () => { cI++; calShow(); });
 calStart();
